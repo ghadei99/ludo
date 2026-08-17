@@ -1,0 +1,94 @@
+import { describe, expect, it } from "vitest";
+import {
+  applyAction,
+  collectInvariantViolations,
+  createGame,
+  createPlaceholderBoardForTests,
+  getDefaultBoardConfig,
+  getLegalMoves,
+} from "../src/index.js";
+import { mustRoll, mustSelect, newGame, place } from "./helpers.js";
+
+describe("player count configuration", () => {
+  it("supports 2, 3, and 4 players on the Indian four-arm board", () => {
+    for (const playerCount of [2, 3, 4] as const) {
+      const state = createGame({ playerCount, gameId: `p${playerCount}` });
+      expect(state.players).toHaveLength(playerCount);
+      expect(state.gotis).toHaveLength(playerCount * 4);
+      expect(state.board.geometryStatus).toBe("finalized");
+      expect(collectInvariantViolations(state)).toEqual([]);
+    }
+  });
+
+  it("does not invent Indian 5/6-player geometry", () => {
+    expect(() => getDefaultBoardConfig(5)).toThrow(/not finalized/);
+    expect(() => getDefaultBoardConfig(6)).toThrow(/not finalized/);
+    expect(() => createGame({ playerCount: 5 })).toThrow(/not finalized/);
+    expect(() => createGame({ playerCount: 6 })).toThrow(/not finalized/);
+  });
+
+  it("can run rules on an explicit placeholder 5/6-player board for tests only", () => {
+    const board = createPlaceholderBoardForTests(5);
+    expect(board.geometryStatus).toBe("placeholder_for_tests_only");
+    const state = createGame({
+      playerCount: 5,
+      board,
+      gameId: "placeholder-5",
+      allowPlaceholderBoard: true,
+    });
+    expect(state.players).toHaveLength(5);
+    expect(state.gotis).toHaveLength(20);
+    const rolled = mustRoll(state, 6);
+    expect(getLegalMoves(rolled, 6).length).toBe(4);
+    expect(rolled.players[0]?.color).toBe("red");
+  });
+
+  it("refuses placeholder geometry unless explicitly allowed", () => {
+    expect(() =>
+      createGame({
+        playerCount: 6,
+        board: createPlaceholderBoardForTests(6),
+        gameId: "blocked-placeholder",
+      }),
+    ).toThrow(/Placeholder/);
+  });
+});
+
+describe("invariants", () => {
+  it("a dice roll does not move gotis", () => {
+    const before = newGame();
+    const after = mustRoll(before, 6);
+    expect(after.gotis.map((goti) => goti.position)).toEqual(before.gotis.map((goti) => goti.position));
+  });
+
+  it("a move does not change another player's goti unless a capture occurred", () => {
+    let state = place(newGame(), "red-0", { kind: "track", index: 0 });
+    const yellowBefore = state.gotis.filter((goti) => goti.color === "yellow");
+    state = mustSelect(mustRoll(state, 3), "red-0");
+    expect(state.gotis.filter((goti) => goti.color === "yellow")).toEqual(yellowBefore);
+  });
+
+  it("a goti cannot change color", () => {
+    let state = mustSelect(mustRoll(newGame(), 6), "red-0");
+    expect(state.gotis.find((goti) => goti.id === "red-0")?.color).toBe("red");
+  });
+
+  it("finished gotis cannot move backward", () => {
+    const state = place(newGame(), "red-0", { kind: "finished", color: "red" });
+    expect(getLegalMoves(state, 6).some((move) => move.gotiId === "red-0")).toBe(false);
+  });
+
+  it("state stays consistent after a sequence of legal actions", () => {
+    let state = createGame({ playerCount: 2, gameId: "invariants" });
+    state = mustSelect(mustRoll(state, 6), "red-0");
+    state = mustSelect(mustRoll(state, 4), "red-0");
+    expect(collectInvariantViolations(state)).toEqual([]);
+    expect(state.currentPlayerIndex).toBe(1);
+  });
+
+  it("cannot act as another player", () => {
+    const state = mustRoll(newGame(), 6);
+    const result = applyAction(state, { type: "SELECT_GOTI", gotiId: "yellow-1" });
+    expect(result.ok).toBe(false);
+  });
+});

@@ -1,0 +1,18 @@
+{
+  "name": "natural-ludo",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "test": "npm test -w @natural-ludo/game-engine && npm test -w @natural-ludo/game-server && npm test -w @natural-ludo/web",
+    "test:engine": "npm test -w @natural-ludo/game-engine",
+    "test:server": "npm test -w @natural-ludo/game-server",
+    "test:web": "npm test -w @natural-ludo/web",
+    "typecheck": "npm run typecheck -w @natural-ludo/game-engine && npm run typecheck -w @natural-ludo/game-server && npm run typecheck -w @natural-ludo/web",
+    "build:web": "npm run build -w @natural-ludo/web",
+    "dev:server": "npm run dev -w @natural-ludo/game-server",
+    "dev:web": "npm run dev -w @natural-ludo/web"
+  }
+}
