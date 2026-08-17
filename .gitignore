@@ -9,5 +9,6 @@ coverage/
 data/*.jsonl
 .env*
 .vercel
+*.tsbuildinfo
 
 
