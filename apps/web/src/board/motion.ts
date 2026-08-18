@@ -28,9 +28,13 @@ export function clipsFromEvents(events: readonly GameEvent[]): MotionClip[] {
   return clips;
 }
 
-export function displayCellsForClip(from: Cell, clip: MotionClip): Cell[] {
+export function displayCellsForClip(
+  from: Cell,
+  clip: MotionClip,
+  toCell: (position: Position) => Cell | null = positionToCell,
+): Cell[] {
   const mapped = clip.path
-    .map((position) => positionToCell(position))
+    .map((position) => toCell(position))
     .filter((cell): cell is Cell => cell !== null);
 
   if (clip.kind === "capture-return") {

@@ -1,6 +1,6 @@
 import { colorsForIndianPlayerCount } from "@natural-ludo/game-engine/client";
 
-export type LocalPlayerCount = 2 | 3 | 4;
+export type LocalPlayerCount = 2 | 3 | 4 | 5;
 
 export type LocalSeat = {
   color: string;
@@ -14,8 +14,16 @@ export type LocalSetup = {
 
 export const LOCAL_SETUP_KEY = "natural-ludo.local-setup.v1";
 
+export const SETUP_COLOR_MARK: Record<string, string> = {
+  red: "🔴",
+  green: "🟢",
+  yellow: "🟡",
+  blue: "🔵",
+  orange: "🟠",
+};
+
 export function isLocalPlayerCount(value: number): value is LocalPlayerCount {
-  return value === 2 || value === 3 || value === 4;
+  return value === 2 || value === 3 || value === 4 || value === 5;
 }
 
 export function defaultPlayerNames(playerCount: LocalPlayerCount): string[] {
@@ -29,7 +37,7 @@ export function normalizePlayerName(name: string, index: number): string {
 
 export function buildLocalSeats(setup: LocalSetup): LocalSeat[] {
   if (!isLocalPlayerCount(setup.playerCount)) {
-    throw new Error("Player count must be 2, 3, or 4.");
+    throw new Error("Player count must be 2, 3, 4, or 5.");
   }
   const colors = colorsForIndianPlayerCount(setup.playerCount);
   if (colors.length !== setup.playerCount) {

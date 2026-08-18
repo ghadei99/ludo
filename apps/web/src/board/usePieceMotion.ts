@@ -1,18 +1,22 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { GameEvent, Goti } from "@natural-ludo/game-engine/client";
+import type { GameEvent, Goti, Position } from "@natural-ludo/game-engine/client";
 import { positionToCell, type Cell } from "./geometry";
 import { clipsFromEvents, displayCellsForClip } from "./motion";
+import type { VisualBoardMap } from "./visualMap";
 import { landingCueForClip } from "../audio/motionCues";
 import { gameAudio } from "../audio/GameAudioManager";
 
 const STEP_MS = 180;
 
-function cellsFromGotis(gotis: readonly Goti[]): Record<string, Cell> {
+function cellsFromGotis(
+  gotis: readonly Goti[],
+  toCell: (position: Position) => Cell | null,
+): Record<string, Cell> {
   const next: Record<string, Cell> = {};
   for (const goti of gotis) {
-    const cell = positionToCell(goti.position);
+    const cell = toCell(goti.position);
     if (cell) {
       next[goti.id] = cell;
     }
@@ -20,8 +24,15 @@ function cellsFromGotis(gotis: readonly Goti[]): Record<string, Cell> {
   return next;
 }
 
-export function usePieceMotion(gotis: readonly Goti[], events: readonly GameEvent[], eventSeq: number) {
-  const [cells, setCells] = useState<Record<string, Cell>>(() => cellsFromGotis(gotis));
+export function usePieceMotion(
+  gotis: readonly Goti[],
+  events: readonly GameEvent[],
+  eventSeq: number,
+  visual?: VisualBoardMap,
+) {
+  const toCell = visual?.positionToCell ?? positionToCell;
+  const fallback = visual?.fallbackCell ?? { x: 7, y: 7 };
+  const [cells, setCells] = useState<Record<string, Cell>>(() => cellsFromGotis(gotis, toCell));
   const [busy, setBusy] = useState(false);
   const [flash, setFlash] = useState<Record<string, string>>({});
   const [stepping, setStepping] = useState<Cell | null>(null);
@@ -46,8 +57,8 @@ export function usePieceMotion(gotis: readonly Goti[], events: readonly GameEven
     void (async () => {
       let current = { ...shownRef.current };
       for (const clip of clips) {
-        const from = current[clip.gotiId] ?? positionToCell(clip.path[0]!) ?? { x: 7, y: 7 };
-        const steps = displayCellsForClip(from, clip);
+        const from = current[clip.gotiId] ?? toCell(clip.path[0]!) ?? fallback;
+        const steps = displayCellsForClip(from, clip, toCell);
         const walk = reduced ? steps.slice(-1) : steps;
         for (let index = 0; index < walk.length; index += 1) {
           const step = walk[index]!;
@@ -83,7 +94,7 @@ export function usePieceMotion(gotis: readonly Goti[], events: readonly GameEven
         }
       }
       if (!cancelled) {
-        setCells(cellsFromGotis(gotisRef.current));
+        setCells(cellsFromGotis(gotisRef.current, toCell));
         setStepping(null);
         setBusy(false);
         window.setTimeout(() => setFlash({}), 520);
@@ -93,14 +104,14 @@ export function usePieceMotion(gotis: readonly Goti[], events: readonly GameEven
     return () => {
       cancelled = true;
     };
-  }, [eventSeq, events]);
+  }, [eventSeq, events, toCell, fallback]);
 
   useEffect(() => {
     if (clipsFromEvents(events).length > 0) {
       return;
     }
-    setCells(cellsFromGotis(gotis));
-  }, [gotis, events]);
+    setCells(cellsFromGotis(gotis, toCell));
+  }, [gotis, events, toCell]);
 
   return { cells, busy, flash, stepping };
 }

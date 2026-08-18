@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LudoBoard } from "../board/LudoBoard";
 import { usePieceMotion } from "../board/usePieceMotion";
+import { visualMapForBoard } from "../board/visualMap";
 import { AudioControls } from "../audio/AudioControls";
 import { useGameAudio } from "../audio/useGameAudio";
 import { CelebrationOverlay } from "../celebration/CelebrationOverlay";
@@ -71,7 +72,8 @@ export function PlayTable({
   const myTurn = Boolean(game && game.players[game.currentPlayerIndex]?.color === myColor);
   const inputLocked = !familyMode && (connection === "reconnecting" || connection === "offline");
   const dice = useServerDice(events, eventSeq, game?.currentDice ?? null);
-  const motion = usePieceMotion(game?.gotis ?? [], events, eventSeq);
+  const visual = useMemo(() => visualMapForBoard(game?.board), [game?.board]);
+  const motion = usePieceMotion(game?.gotis ?? [], events, eventSeq, visual);
   const legalCount = game?.legalGotiIds.length ?? 0;
   const canRoll =
     myTurn &&
@@ -245,6 +247,7 @@ export function PlayTable({
             stepping={motion.stepping}
             currentColor={currentColor}
             turnCue={turnCue}
+            visual={visual}
             centerpiece={
               <PhysicalDice face={dice.face} spinning={dice.spinning} canRoll={canRoll} hint={canRoll} onRoll={roll} />
             }

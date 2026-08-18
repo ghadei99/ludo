@@ -34,7 +34,17 @@ describe("local player setup", () => {
       "Player 2",
     ]);
     expect(isLocalPlayerCount(1)).toBe(false);
-    expect(isLocalPlayerCount(5)).toBe(false);
+    expect(isLocalPlayerCount(5)).toBe(true);
+    expect(isLocalPlayerCount(6)).toBe(false);
+  });
+
+  it("assigns red, green, yellow, blue, orange for 5 players", () => {
+    const seats = buildLocalSeats({
+      playerCount: 5,
+      names: ["Chandra", "Mom", "Brother", "Dad", "Sister"],
+    });
+    expect(seats.map((seat) => seat.color)).toEqual(["red", "green", "yellow", "blue", "orange"]);
+    expect(seats[4]?.displayName).toBe("Sister");
   });
 });
 

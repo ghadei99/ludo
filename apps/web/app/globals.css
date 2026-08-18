@@ -8,6 +8,7 @@
   --green: #1d6a43;
   --yellow: #d4a017;
   --blue: #1e4e88;
+  --orange: #d4550a;
   --path: #f7f0e1;
   --gold: #c9a227;
   --cream: #fbf7ef;
@@ -76,6 +77,10 @@ select {
   gap: 0.6rem;
 }
 
+.count-row-4 {
+  grid-template-columns: repeat(4, 1fr);
+}
+
 .count-btn {
   border: 2px solid var(--gold);
   background: transparent;
@@ -108,6 +113,7 @@ select {
 .setup-green { background: var(--green); }
 .setup-yellow { background: var(--yellow); color: #2a2118; }
 .setup-blue { background: var(--blue); }
+.setup-orange { background: var(--orange); }
 
 .setup-color {
   text-transform: uppercase;
@@ -263,6 +269,10 @@ select {
   filter: drop-shadow(0 22px 28px rgba(0, 0, 0, 0.5));
 }
 
+.board-wrap.is-five .die-control {
+  --die: 62px;
+}
+
 .board-centerpiece {
   position: absolute;
   left: 50%;
@@ -285,6 +295,7 @@ select {
 .yard-fill-green { fill: var(--green); }
 .yard-fill-yellow { fill: var(--yellow); }
 .yard-fill-blue { fill: var(--blue); }
+.yard-fill-orange { fill: var(--orange); }
 
 .yard-court {
   fill: #f4ead6;
@@ -315,11 +326,13 @@ select {
 .track-start-green { fill: #a9cbb0; }
 .track-start-yellow { fill: #ead889; }
 .track-start-blue { fill: #a9c0de; }
+.track-start-orange { fill: #f0b07a; }
 
 .home-col-red { fill: var(--red); }
 .home-col-green { fill: var(--green); }
 .home-col-yellow { fill: var(--yellow); }
 .home-col-blue { fill: var(--blue); }
+.home-col-orange { fill: var(--orange); }
 
 .home-tri {
   stroke: #5c4328;
@@ -390,6 +403,16 @@ select {
   padding: 0.12rem 0.42rem;
   border-radius: 999px;
   font-family: var(--ui);
+}
+
+.seat-chip.is-radial {
+  text-align: center;
+  align-items: center;
+  padding: 0.28rem 0.35rem 0.2rem;
+}
+
+.seat-chip.is-radial strong {
+  font-size: 0.92rem;
 }
 
 .seat-chip.is-turn {
@@ -477,6 +500,8 @@ select {
 .goti-yellow .goti-head { fill: var(--yellow); }
 .goti-blue .goti-body,
 .goti-blue .goti-head { fill: var(--blue); }
+.goti-orange .goti-body,
+.goti-orange .goti-head { fill: var(--orange); }
 
 .goti-belly {
   fill: rgba(255, 255, 255, 0.14);
@@ -490,10 +515,12 @@ select {
 .goti-green .goti-body,
 .goti-yellow .goti-body,
 .goti-blue .goti-body,
+.goti-orange .goti-body,
 .goti-red .goti-head,
 .goti-green .goti-head,
 .goti-yellow .goti-head,
-.goti-blue .goti-head {
+.goti-blue .goti-head,
+.goti-orange .goti-head {
   stroke: #1d160f;
   stroke-width: 1.4;
 }

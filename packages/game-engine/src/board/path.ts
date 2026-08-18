@@ -51,6 +51,30 @@ export function stepForward(position: Position, color: Color, board: BoardConfig
   return { kind: "homeColumn", color, index: position.index + 1 };
 }
 
+export function remainingStepsToFinish(position: Position, color: Color, board: BoardConfig): number | null {
+  if (position.kind === "yard") {
+    return null;
+  }
+  if (position.kind === "finished") {
+    return 0;
+  }
+  let current: Position = position;
+  let steps = 0;
+  const limit = board.trackLength + board.homeColumnLength + 2;
+  while (current.kind !== "finished") {
+    const next = stepForward(current, color, board);
+    if (next === null) {
+      return null;
+    }
+    current = next;
+    steps += 1;
+    if (steps > limit) {
+      return null;
+    }
+  }
+  return steps;
+}
+
 export function entryPosition(color: Color, board: BoardConfig): Position {
   const start = board.startIndex[color];
   if (start === undefined) {

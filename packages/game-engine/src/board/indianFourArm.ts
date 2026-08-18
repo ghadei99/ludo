@@ -1,4 +1,5 @@
 import type { BoardConfig, Color } from "../state/types.js";
+import { createIndianFiveArmBoard } from "./indianFiveArm.js";
 
 export const INDIAN_FOUR_ARM_COLORS = ["red", "green", "yellow", "blue"] as const;
 
@@ -29,19 +30,21 @@ export const INDIAN_FOUR_ARM_SAFE_INDICES: readonly number[] = [
   (START_INDEX.blue + STAR_OFFSET) % TRACK_LENGTH,
 ];
 
-export type SupportedIndianPlayerCount = 2 | 3 | 4;
+export type FourArmPlayerCount = 2 | 3 | 4;
+export type SupportedIndianPlayerCount = 2 | 3 | 4 | 5;
+
+const COLORS_BY_COUNT: Record<SupportedIndianPlayerCount, Color[]> = {
+  2: ["red", "yellow"],
+  3: ["red", "green", "yellow"],
+  4: ["red", "green", "yellow", "blue"],
+  5: ["red", "green", "yellow", "blue", "orange"],
+};
 
 export function colorsForIndianPlayerCount(playerCount: SupportedIndianPlayerCount): Color[] {
-  if (playerCount === 2) {
-    return ["red", "yellow"];
-  }
-  if (playerCount === 3) {
-    return ["red", "green", "yellow"];
-  }
-  return ["red", "green", "yellow", "blue"];
+  return [...COLORS_BY_COUNT[playerCount]];
 }
 
-export function createIndianFourArmBoard(playerCount: SupportedIndianPlayerCount): BoardConfig {
+export function createIndianFourArmBoard(playerCount: FourArmPlayerCount): BoardConfig {
   const colors = colorsForIndianPlayerCount(playerCount);
   const startIndex: Record<string, number> = {};
   const lastTrackIndex: Record<string, number> = {};
@@ -68,21 +71,24 @@ export function getDefaultBoardConfig(playerCount: number): BoardConfig {
   if (playerCount === 2 || playerCount === 3 || playerCount === 4) {
     return createIndianFourArmBoard(playerCount);
   }
+  if (playerCount === 5) {
+    return createIndianFiveArmBoard();
+  }
   throw Object.assign(new Error(geometryNotFinalizedMessage(playerCount)), {
     code: "GEOMETRY_NOT_FINALIZED" as const,
   });
 }
 
 export function geometryNotFinalizedMessage(playerCount: number): string {
-  return `Indian Ludo board geometry for ${playerCount} players is not finalized. Do not invent a 5/6-player layout. Supply an explicit BoardConfig only for tests, marked placeholder_for_tests_only.`;
+  return `Indian Ludo board geometry for ${playerCount} players is not finalized. Do not invent a 6-player layout. Supply an explicit BoardConfig only for tests, marked placeholder_for_tests_only.`;
 }
 
 /**
- * Synthetic board used only to prove the engine is not hardcoded to 4 players.
- * This is NOT an official Indian 5/6-player layout.
+ * Synthetic board used only to prove the engine is not hardcoded to a player count.
+ * This is NOT an official Indian 6-player layout.
  */
-export function createPlaceholderBoardForTests(playerCount: 5 | 6): BoardConfig {
-  const colors = ["red", "green", "yellow", "blue", "purple", "orange"].slice(0, playerCount);
+export function createPlaceholderBoardForTests(playerCount: 6): BoardConfig {
+  const colors = ["red", "green", "yellow", "blue", "orange", "purple"].slice(0, playerCount);
   const startIndex: Record<string, number> = {};
   const lastTrackIndex: Record<string, number> = {};
   const trackLength = playerCount * 13;
@@ -107,7 +113,7 @@ export function createPlaceholderBoardForTests(playerCount: 5 | 6): BoardConfig 
     lastTrackIndex,
     safeTrackIndices: safe,
     geometryStatus: "placeholder_for_tests_only",
-    notes: "TODO: finalize real 5/6-player Indian Ludo geometry before UI. This layout exists only so the engine can be tested as configuration-driven.",
+    notes: "TODO: finalize real 6-player Indian Ludo geometry before UI. This layout exists only so the engine can be tested as configuration-driven.",
   };
 }
 

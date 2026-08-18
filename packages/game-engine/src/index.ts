@@ -10,12 +10,22 @@ export {
   INDIAN_FOUR_ARM_SAFE_INDICES,
 } from "./board/indianFourArm.js";
 export {
+  createIndianFiveArmBoard,
+  INDIAN_FIVE_ARM_COLORS,
+  INDIAN_FIVE_ARM_SAFE_INDICES,
+  INDIAN_FIVE_ARM_START_INDEX,
+  INDIAN_FIVE_ARM_LAST_TRACK_INDEX,
+  INDIAN_FIVE_ARM_TRACK_LENGTH,
+  INDIAN_FIVE_ARM_HOME_COLUMN_LENGTH,
+} from "./board/indianFiveArm.js";
+export {
   positionsEqual,
   isSafePosition,
   stepForward,
   entryPosition,
   yardPosition,
   isValidPosition,
+  remainingStepsToFinish,
 } from "./board/path.js";
 export { buildMovePath } from "./movement/pathBuilder.js";
 export { getLegalMoves, getLegalGotiIds } from "./movement/legalMoves.js";

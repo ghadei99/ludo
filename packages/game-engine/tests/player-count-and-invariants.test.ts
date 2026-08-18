@@ -16,28 +16,37 @@ describe("player count configuration", () => {
       expect(state.players).toHaveLength(playerCount);
       expect(state.gotis).toHaveLength(playerCount * 4);
       expect(state.board.geometryStatus).toBe("finalized");
+      expect(state.board.trackLength).toBe(52);
       expect(collectInvariantViolations(state)).toEqual([]);
     }
   });
 
-  it("does not invent Indian 5/6-player geometry", () => {
-    expect(() => getDefaultBoardConfig(5)).toThrow(/not finalized/);
+  it("supports 5 players on the finalized five-arm board", () => {
+    const state = createGame({ playerCount: 5, gameId: "p5" });
+    expect(state.players.map((player) => player.color)).toEqual(["red", "green", "yellow", "blue", "orange"]);
+    expect(state.gotis).toHaveLength(20);
+    expect(state.board.id).toBe("indian-five-arm-5p");
+    expect(state.board.geometryStatus).toBe("finalized");
+    expect(state.board.trackLength).toBe(65);
+    expect(collectInvariantViolations(state)).toEqual([]);
+  });
+
+  it("does not invent Indian 6-player geometry", () => {
     expect(() => getDefaultBoardConfig(6)).toThrow(/not finalized/);
-    expect(() => createGame({ playerCount: 5 })).toThrow(/not finalized/);
     expect(() => createGame({ playerCount: 6 })).toThrow(/not finalized/);
   });
 
-  it("can run rules on an explicit placeholder 5/6-player board for tests only", () => {
-    const board = createPlaceholderBoardForTests(5);
+  it("can run rules on an explicit placeholder 6-player board for tests only", () => {
+    const board = createPlaceholderBoardForTests(6);
     expect(board.geometryStatus).toBe("placeholder_for_tests_only");
     const state = createGame({
-      playerCount: 5,
+      playerCount: 6,
       board,
-      gameId: "placeholder-5",
+      gameId: "placeholder-6",
       allowPlaceholderBoard: true,
     });
-    expect(state.players).toHaveLength(5);
-    expect(state.gotis).toHaveLength(20);
+    expect(state.players).toHaveLength(6);
+    expect(state.gotis).toHaveLength(24);
     const rolled = mustRoll(state, 6);
     expect(getLegalMoves(rolled, 6).length).toBe(4);
     expect(rolled.players[0]?.color).toBe("red");

@@ -24,7 +24,7 @@ export function createGame(options: CreateGameOptions): GameState {
 
   if (board.geometryStatus === "placeholder_for_tests_only" && options.allowPlaceholderBoard !== true) {
     throw Object.assign(
-      new Error("Placeholder 5/6-player geometry cannot be used in a real game. Finalize BoardConfig first."),
+      new Error("Placeholder 6-player geometry cannot be used in a real game. Finalize BoardConfig first."),
       { code: "GEOMETRY_NOT_FINALIZED" as const },
     );
   }

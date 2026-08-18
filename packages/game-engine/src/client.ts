@@ -29,4 +29,10 @@ export {
   INDIAN_FOUR_ARM_COLORS,
   colorsForIndianPlayerCount,
 } from "./board/indianFourArm.js";
+export {
+  INDIAN_FIVE_ARM_SAFE_INDICES,
+  INDIAN_FIVE_ARM_COLORS,
+  INDIAN_FIVE_ARM_START_INDEX,
+  INDIAN_FIVE_ARM_TRACK_LENGTH,
+} from "./board/indianFiveArm.js";
 export { positionsEqual, isSafePosition, isValidPosition } from "./board/path.js";

@@ -4,8 +4,10 @@ import type { GameState, Goti } from "@natural-ludo/game-engine/client";
 import { finishedGotiCount } from "@natural-ludo/game-engine/client";
 import type { ReactNode } from "react";
 import { BoardArt } from "./BoardArt";
+import { FiveArmBoardArt } from "./FiveArmBoardArt";
 import { GotiPiece } from "./GotiPiece";
-import { stackOffset, yardBounds, type Cell } from "./geometry";
+import { stackOffset, type Cell } from "./geometry";
+import { boardPercent, visualMapForBoard, type VisualBoardMap } from "./visualMap";
 
 type SeatInfo = { color: string; displayName: string; connected: boolean; you: boolean };
 
@@ -23,6 +25,7 @@ type Props = {
   currentColor: string | null;
   turnCue?: string;
   centerpiece?: ReactNode;
+  visual?: VisualBoardMap;
 };
 
 function occupancy(gotis: readonly Goti[], cells: Record<string, Cell>) {
@@ -58,7 +61,10 @@ export function LudoBoard({
   currentColor,
   turnCue,
   centerpiece,
+  visual,
 }: Props) {
+  const map = visual ?? visualMapForBoard(state?.board);
+  const five = map.kind === "five-arm";
   const gotis = state?.gotis ?? [];
   const legal = new Set(state?.legalGotiIds ?? []);
   const canSelect = Boolean(state && state.phase === "MOVE_SELECTION" && !inputLocked && !motionBusy);
@@ -87,63 +93,95 @@ export function LudoBoard({
     const cell = cells[goti.id];
     return cell ? [cell] : [];
   });
+  const view = five
+    ? `${-map.pad} ${-map.pad} ${map.size + map.pad * 2} ${map.size + map.pad * 2}`
+    : "-0.2 -0.2 15.4 15.4";
+  const slot = five ? 5.2 : 6.666;
+
+  const overlay = (coord: number) => (five ? boardPercent(coord, map) : (coord / 15) * 100);
+  const chipWidth = (width: number) => (five ? (width / (map.size + map.pad * 2)) * 100 : (width / 15) * 100);
 
   return (
-    <div className="board-wrap" role="application" aria-label="Indian Ludo board">
-      <svg viewBox="-0.2 -0.2 15.4 15.4" className="board-svg">
-        <BoardArt currentColor={currentColor} />
+    <div className={`board-wrap ${five ? "is-five" : "is-four"}`} role="application" aria-label="Indian Ludo board">
+      <svg viewBox={view} className="board-svg">
+        {five ? <FiveArmBoardArt currentColor={currentColor} /> : <BoardArt currentColor={currentColor} />}
         <g className="cell-markers">
-          {occupied.map((cell) => (
-            <rect
-              key={`occ-${cellKey(cell)}`}
-              x={cell.x + 0.12}
-              y={cell.y + 0.12}
-              width={0.76}
-              height={0.76}
-              rx={0.14}
-              className="cell-occupied"
-            />
-          ))}
+          {occupied.map((cell) =>
+            five ? (
+              <circle
+                key={`occ-${cellKey(cell)}`}
+                cx={cell.x + 0.5}
+                cy={cell.y + 0.5}
+                r={0.4}
+                className="cell-occupied"
+              />
+            ) : (
+              <rect
+                key={`occ-${cellKey(cell)}`}
+                x={cell.x + 0.12}
+                y={cell.y + 0.12}
+                width={0.76}
+                height={0.76}
+                rx={0.14}
+                className="cell-occupied"
+              />
+            ),
+          )}
           {stepping ? (
-            <rect
-              x={stepping.x + 0.08}
-              y={stepping.y + 0.08}
-              width={0.84}
-              height={0.84}
-              rx={0.16}
-              className="cell-stepping"
-            />
+            five ? (
+              <circle cx={stepping.x + 0.5} cy={stepping.y + 0.5} r={0.44} className="cell-stepping" />
+            ) : (
+              <rect
+                x={stepping.x + 0.08}
+                y={stepping.y + 0.08}
+                width={0.84}
+                height={0.84}
+                rx={0.16}
+                className="cell-stepping"
+              />
+            )
           ) : null}
-          {landing.map((cell) => (
-            <rect
-              key={`land-${cellKey(cell)}`}
-              x={cell.x + 0.06}
-              y={cell.y + 0.06}
-              width={0.88}
-              height={0.88}
-              rx={0.16}
-              className="cell-landing"
-            />
-          ))}
+          {landing.map((cell) =>
+            five ? (
+              <circle
+                key={`land-${cellKey(cell)}`}
+                cx={cell.x + 0.5}
+                cy={cell.y + 0.5}
+                r={0.46}
+                className="cell-landing"
+              />
+            ) : (
+              <rect
+                key={`land-${cellKey(cell)}`}
+                x={cell.x + 0.06}
+                y={cell.y + 0.06}
+                width={0.88}
+                height={0.88}
+                rx={0.16}
+                className="cell-landing"
+              />
+            ),
+          )}
         </g>
       </svg>
       {seats.map((seat) => {
-        const origin = yardBounds(seat.color);
+        const origin = map.yardChip(seat.color);
         const finished = state ? finishedGotiCount(state, seat.color) : 0;
         const turn = currentColor === seat.color;
         return (
           <div
             key={seat.color}
-            className={`seat-chip seat-${seat.color} ${turn ? "is-turn" : ""}`}
+            className={`seat-chip seat-${seat.color} ${turn ? "is-turn" : ""} ${five ? "is-radial" : ""}`}
             style={{
-              left: `${(origin.x / 15) * 100}%`,
-              top: `${(origin.y / 15) * 100}%`,
-              width: `${(6 / 15) * 100}%`,
+              left: `${overlay(origin.x)}%`,
+              top: `${overlay(origin.y)}%`,
+              width: `${chipWidth(origin.width)}%`,
             }}
           >
             <strong>{seat.displayName}</strong>
             {turn ? <b>{turnCue ?? "YOUR TURN"}</b> : null}
             <span>
+              {five ? `${seat.color.toUpperCase()} · ` : null}
               {finished} / 4 home
               {seat.connected ? null : " · away"}
             </span>
@@ -169,8 +207,10 @@ export function LudoBoard({
                 key={goti.id}
                 className={`goti-slot ${flash[goti.id] ? `flash-${flash[goti.id]}` : ""}`}
                 style={{
-                  left: `${((cell.x + offset.x) / 15) * 100}%`,
-                  top: `${((cell.y + offset.y) / 15) * 100}%`,
+                  left: `${overlay(cell.x + offset.x)}%`,
+                  top: `${overlay(cell.y + offset.y)}%`,
+                  width: `${slot}%`,
+                  height: `${slot}%`,
                 }}
               >
                 <GotiPiece

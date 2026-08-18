@@ -1,4 +1,4 @@
-import { INDIAN_FOUR_ARM_SAFE_INDICES } from "@natural-ludo/game-engine/client";
+import { INDIAN_FOUR_ARM_SAFE_INDICES, INDIAN_FIVE_ARM_SAFE_INDICES } from "@natural-ludo/game-engine/client";
 import type { Goti } from "@natural-ludo/game-engine/client";
 import type { MotionClip } from "../board/motion";
 import type { AudioCue } from "./cues";
@@ -28,7 +28,7 @@ export function landingCueForClip(clip: MotionClip, gotis: readonly Goti[]): Aud
     return "homeColumn";
   }
   if (dest.kind === "track") {
-    if (INDIAN_FOUR_ARM_SAFE_INDICES.includes(dest.index)) {
+    if (INDIAN_FOUR_ARM_SAFE_INDICES.includes(dest.index) || INDIAN_FIVE_ARM_SAFE_INDICES.includes(dest.index)) {
       return "star";
     }
     const mover = gotis.find((goti) => goti.id === clip.gotiId);
