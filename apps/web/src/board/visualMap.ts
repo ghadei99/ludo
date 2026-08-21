@@ -6,14 +6,9 @@ import {
   yardBounds,
   type Cell,
 } from "./geometry";
-import {
-  FIVE_ARM_PAD,
-  FIVE_ARM_SIZE,
-  fiveArmPositionToCell,
-  fiveArmYardChip,
-} from "./fiveArmGeometry";
+import { createRadialGeometry, type RadialGeometry } from "./radialGeometry";
 
-export type BoardKind = "four-arm" | "five-arm";
+export type BoardKind = "four-arm" | "radial";
 
 export type VisualBoardMap = {
   kind: BoardKind;
@@ -22,6 +17,7 @@ export type VisualBoardMap = {
   positionToCell: (position: Position) => Cell | null;
   yardChip: (color: string) => { x: number; y: number; width: number };
   fallbackCell: Cell;
+  radial?: RadialGeometry;
 };
 
 const FOUR_ARM: VisualBoardMap = {
@@ -33,18 +29,14 @@ const FOUR_ARM: VisualBoardMap = {
   fallbackCell: FINISH_CELL,
 };
 
-const FIVE_ARM: VisualBoardMap = {
-  kind: "five-arm",
-  size: FIVE_ARM_SIZE,
-  pad: FIVE_ARM_PAD,
-  positionToCell: fiveArmPositionToCell,
-  yardChip: fiveArmYardChip,
-  fallbackCell: { x: FIVE_ARM_SIZE / 2 - 0.5, y: FIVE_ARM_SIZE / 2 - 0.5 },
-};
-
-export function visualMapForBoard(board: Pick<BoardConfig, "trackLength" | "id"> | null | undefined): VisualBoardMap {
-  if (board?.trackLength === 65 || board?.id === "indian-five-arm-5p") {
-    return FIVE_ARM;
+export function visualMapForBoard(board: BoardConfig | null | undefined): VisualBoardMap {
+  if (board && (board.colors.length === 5 || board.colors.length === 6)) {
+    const radial = createRadialGeometry(board);
+    return {
+      kind: "radial", size: radial.size, pad: radial.pad, radial,
+      positionToCell: radial.positionToCell, yardChip: radial.yardChip,
+      fallbackCell: { x: radial.size / 2 - .5, y: radial.size / 2 - .5 },
+    };
   }
   return FOUR_ARM;
 }

@@ -13,6 +13,7 @@ import {
   playGotiHome,
   playHomeColumn,
   playLand,
+  playSixCancelled,
   playSpecialSix,
   playStack,
   playStar,
@@ -136,6 +137,9 @@ export class GameAudioManager {
       }
       if (cue === "specialSix") {
         playSpecialSix(ctx, dest, DICE_ROLL_SECONDS);
+      }
+      if (cue === "sixCancelled") {
+        playSixCancelled(ctx, dest, DICE_ROLL_SECONDS);
       }
       if (cue === "victory") {
         playVictory(ctx, dest);

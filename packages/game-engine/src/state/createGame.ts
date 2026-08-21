@@ -58,6 +58,7 @@ export function createGame(options: CreateGameOptions): GameState {
     turnNumber: 1,
     phase: "WAITING_FOR_ROLL",
     consecutiveSixCount: 0,
+    sixStreakStartGotis: null,
     currentDice: null,
     legalGotiIds: [],
     status: "IN_PROGRESS",

@@ -11,6 +11,7 @@ export type AudioCue =
   | "gotiHome"
   | "capture"
   | "specialSix"
+  | "sixCancelled"
   | "victory"
   | "completion";
 
@@ -33,6 +34,9 @@ export function cuesFromEvents(events: readonly GameEvent[]): AudioCue[] {
     if (event.type === "GOTI_FINISHED") {
       cues.push("gotiHome");
     }
+    if (event.type === "THIRD_SIX_VOIDED") {
+      cues.push("sixCancelled");
+    }
     if (event.type === "PLAYER_FINISHED" && !event.automatic) {
       cues.push("victory");
     }
@@ -45,5 +49,5 @@ export function cuesFromEvents(events: readonly GameEvent[]): AudioCue[] {
 
 /** Dice / extra-six fire immediately. Motion and celebrations are timed by the UI. */
 export function immediateCues(cues: readonly AudioCue[]): AudioCue[] {
-  return cues.filter((cue) => cue === "dice" || cue === "specialSix");
+  return cues.filter((cue) => cue === "dice" || cue === "specialSix" || cue === "sixCancelled");
 }

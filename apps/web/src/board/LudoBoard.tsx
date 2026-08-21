@@ -4,7 +4,7 @@ import type { GameState, Goti } from "@natural-ludo/game-engine/client";
 import { finishedGotiCount } from "@natural-ludo/game-engine/client";
 import type { ReactNode } from "react";
 import { BoardArt } from "./BoardArt";
-import { FiveArmBoardArt } from "./FiveArmBoardArt";
+import { RadialBoardArt } from "./RadialBoardArt";
 import { GotiPiece } from "./GotiPiece";
 import { stackOffset, type Cell } from "./geometry";
 import { boardPercent, visualMapForBoard, type VisualBoardMap } from "./visualMap";
@@ -64,7 +64,7 @@ export function LudoBoard({
   visual,
 }: Props) {
   const map = visual ?? visualMapForBoard(state?.board);
-  const five = map.kind === "five-arm";
+  const five = map.kind === "radial";
   const gotis = state?.gotis ?? [];
   const legal = new Set(state?.legalGotiIds ?? []);
   const canSelect = Boolean(state && state.phase === "MOVE_SELECTION" && !inputLocked && !motionBusy);
@@ -96,15 +96,15 @@ export function LudoBoard({
   const view = five
     ? `${-map.pad} ${-map.pad} ${map.size + map.pad * 2} ${map.size + map.pad * 2}`
     : "-0.2 -0.2 15.4 15.4";
-  const slot = five ? 5.2 : 6.666;
+  const slot = five ? 3.9 : 6.666;
 
   const overlay = (coord: number) => (five ? boardPercent(coord, map) : (coord / 15) * 100);
   const chipWidth = (width: number) => (five ? (width / (map.size + map.pad * 2)) * 100 : (width / 15) * 100);
 
   return (
-    <div className={`board-wrap ${five ? "is-five" : "is-four"}`} role="application" aria-label="Indian Ludo board">
+    <div className={`board-wrap ${five ? "is-five" : "is-four"} ${map.radial?.colors.length === 5 ? "is-five-player" : ""} ${map.radial?.colors.length === 6 ? "is-six-player" : ""}`} role="application" aria-label="Indian Ludo board">
       <svg viewBox={view} className="board-svg">
-        {five ? <FiveArmBoardArt currentColor={currentColor} /> : <BoardArt currentColor={currentColor} />}
+        {five && map.radial ? <RadialBoardArt geometry={map.radial} currentColor={currentColor} /> : <BoardArt currentColor={currentColor} />}
         <g className="cell-markers">
           {occupied.map((cell) =>
             five ? (

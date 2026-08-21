@@ -3,7 +3,7 @@
 import type { LocalRoll } from "../local/rollHistory";
 
 const RULES = [
-  "2–4 players share one iPad. Four gotis each.",
+  "2–6 players share one device. Four gotis each.",
   "A 6 is required to leave the yard.",
   "A valid 6 grants an extra roll. A capture also grants an extra roll.",
   "A third consecutive 6 is cancelled and the turn ends.",

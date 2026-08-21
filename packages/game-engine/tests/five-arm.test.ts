@@ -21,7 +21,7 @@ import {
 import type { Color, GameState, Position } from "../src/index.js";
 import { goti, mustRoll, mustSelect, place, unwrap } from "./helpers.js";
 
-const COLORS = ["red", "green", "yellow", "blue", "orange"] as const;
+const COLORS = ["blue", "red", "green", "yellow", "orange"] as const;
 const board = createIndianFiveArmBoard();
 const rules = NATURAL_LUDO_INDIAN_V1;
 
@@ -69,22 +69,15 @@ describe("5-player game creation", () => {
     expect(collectInvariantViolations(state)).toEqual([]);
   });
 
-  it("uses clockwise turn order red → green → yellow → blue → orange", () => {
-    let state = place(five(), "red-0", { kind: "track", index: 0 });
-    state = mustSelect(mustRoll(state, 1), "red-0");
-    expect(state.players[state.currentPlayerIndex]?.color).toBe("green");
-    state = place(state, "green-0", { kind: "track", index: 13 });
-    state = mustSelect(mustRoll(setTurn(state, "green"), 1), "green-0");
-    expect(state.players[state.currentPlayerIndex]?.color).toBe("yellow");
-    state = place(state, "yellow-0", { kind: "track", index: 26 });
-    state = mustSelect(mustRoll(setTurn(state, "yellow"), 1), "yellow-0");
-    expect(state.players[state.currentPlayerIndex]?.color).toBe("blue");
-    state = place(state, "blue-0", { kind: "track", index: 39 });
-    state = mustSelect(mustRoll(setTurn(state, "blue"), 1), "blue-0");
-    expect(state.players[state.currentPlayerIndex]?.color).toBe("orange");
-    state = place(state, "orange-0", { kind: "track", index: 52 });
-    state = mustSelect(mustRoll(setTurn(state, "orange"), 1), "orange-0");
-    expect(state.players[state.currentPlayerIndex]?.color).toBe("red");
+  it("uses the supplied board's player order blue → red → green → yellow → orange", () => {
+    let state = five();
+    for (let index = 0; index < COLORS.length; index += 1) {
+      const color = COLORS[index]!;
+      const nextColor = COLORS[(index + 1) % COLORS.length]!;
+      state = place(setTurn(state, color), `${color}-0`, { kind: "track", index: board.startIndex[color]! });
+      state = mustSelect(mustRoll(state, 1), `${color}-0`);
+      expect(state.players[state.currentPlayerIndex]?.color).toBe(nextColor);
+    }
   });
 });
 
@@ -115,35 +108,36 @@ describe("5-player geometry invariants", () => {
       remainingStepsToFinish({ kind: "track", index: board.startIndex[color]! }, color, board),
     );
     expect(new Set(lengths).size).toBe(1);
-    expect(lengths[0]).toBe(70);
+    expect(lengths[0]).toBe(69);
   });
 
   it("never skips a track or home cell along any colour path", () => {
     for (const color of COLORS) {
       const start = { kind: "track" as const, index: board.startIndex[color]! };
-      const path = walk(start, color, 70);
+      const path = walk(start, color, 69);
       expect(path.at(-1)).toEqual({ kind: "finished", color });
-      for (let i = 0; i < 64; i += 1) {
+      for (let i = 0; i < 63; i += 1) {
         expect(path[i]?.kind).toBe("track");
         expect(path[i]).toEqual({
           kind: "track",
           index: (board.startIndex[color]! + i + 1) % 65,
         });
       }
-      expect(path[64]).toEqual({ kind: "homeColumn", color, index: 0 });
-      expect(path[65]).toEqual({ kind: "homeColumn", color, index: 1 });
-      expect(path[66]).toEqual({ kind: "homeColumn", color, index: 2 });
-      expect(path[67]).toEqual({ kind: "homeColumn", color, index: 3 });
-      expect(path[68]).toEqual({ kind: "homeColumn", color, index: 4 });
-      expect(path[69]).toEqual({ kind: "finished", color });
+      expect(path[63]).toEqual({ kind: "homeColumn", color, index: 0 });
+      expect(path[64]).toEqual({ kind: "homeColumn", color, index: 1 });
+      expect(path[65]).toEqual({ kind: "homeColumn", color, index: 2 });
+      expect(path[66]).toEqual({ kind: "homeColumn", color, index: 3 });
+      expect(path[67]).toEqual({ kind: "homeColumn", color, index: 4 });
+      expect(path[68]).toEqual({ kind: "finished", color });
     }
   });
 
-  it("rotates each colour's route by exactly one 13-cell arm", () => {
-    for (let i = 0; i < COLORS.length; i += 1) {
-      const color = COLORS[i]!;
+  it("maps colors to the supplied board's clockwise physical arm order", () => {
+    const physicalOrder = ["yellow", "orange", "blue", "red", "green"] as const;
+    for (let i = 0; i < physicalOrder.length; i += 1) {
+      const color = physicalOrder[i]!;
       expect(board.startIndex[color]).toBe(i * 13);
-      expect(board.lastTrackIndex[color]).toBe((i * 13 + 64) % 65);
+      expect(board.lastTrackIndex[color]).toBe((i * 13 + 63) % 65);
     }
   });
 });
@@ -191,6 +185,15 @@ describe("5-player paths", () => {
     expect(path).toEqual([{ kind: "homeColumn", color, index: 0 }]);
   });
 
+  it.each(COLORS)("%s routes multi-step rolls into its private home column", (color) => {
+    const last = board.lastTrackIndex[color]!;
+    expect(buildMovePath({ kind: "track", index: last }, 3, color, board, rules)).toEqual([
+      { kind: "homeColumn", color, index: 0 },
+      { kind: "homeColumn", color, index: 1 },
+      { kind: "homeColumn", color, index: 2 },
+    ]);
+  });
+
   it.each(COLORS)("%s finishes exactly from home index 4 with a 1", (color) => {
     let state = place(setTurn(five(), color), `${color}-0`, {
       kind: "homeColumn",
@@ -210,13 +213,38 @@ describe("5-player paths", () => {
     expect(buildMovePath({ kind: "homeColumn", color, index: 3 }, 5, color, board, rules)).toBeNull();
     expect(mustRoll(state, 5).legalGotiIds).not.toContain(`${color}-0`);
   });
+
+  it.each(COLORS)("%s cannot capture on the shared track after crossing home entry", (color) => {
+    const opponent = COLORS.find((candidate) => candidate !== color)!;
+    const last = board.lastTrackIndex[color]!;
+    const forbiddenTrackDestination = (last + 3) % board.trackLength;
+    let state = place(setTurn(five(), color), `${color}-0`, { kind: "track", index: last });
+    state = place(state, `${opponent}-0`, { kind: "track", index: forbiddenTrackDestination });
+    const rolled = mustRoll(state, 3);
+    const move = getLegalMoves(rolled, 3).find((candidate) => candidate.gotiId === `${color}-0`);
+    expect(move?.path).toEqual([
+      { kind: "homeColumn", color, index: 0 },
+      { kind: "homeColumn", color, index: 1 },
+      { kind: "homeColumn", color, index: 2 },
+    ]);
+    expect(move?.capturesGotiIds).toEqual([]);
+    state = mustSelect(rolled, `${color}-0`);
+    expect(goti(state, `${color}-0`).position).toEqual({ kind: "homeColumn", color, index: 2 });
+    expect(goti(state, `${opponent}-0`).position).toEqual({
+      kind: "track",
+      index: forbiddenTrackDestination,
+    });
+  });
 });
 
 describe("5-player safe squares, capture, and groups", () => {
   it("treats every start and star as safe", () => {
     for (const index of INDIAN_FIVE_ARM_SAFE_INDICES) {
       const prev = (index + 64) % 65;
-      const attacker = COLORS.find((color) => board.lastTrackIndex[color] !== prev);
+      const attacker = COLORS.find((color) => {
+        const last = board.lastTrackIndex[color]!;
+        return last !== prev && (last + 1) % board.trackLength !== prev;
+      });
       const defender = COLORS.find((color) => color !== attacker);
       if (attacker === undefined || defender === undefined) {
         throw new Error("Need an attacker who remains on the shared track");
@@ -252,7 +280,7 @@ describe("5-player safe squares, capture, and groups", () => {
   });
 
   it("does not capture while passing through an opponent", () => {
-    let state = place(five(), "red-0", { kind: "track", index: 1 });
+    let state = place(setTurn(five(), "red"), "red-0", { kind: "track", index: 1 });
     state = place(state, "orange-0", { kind: "track", index: 3 });
     state = mustSelect(mustRoll(state, 4), "red-0");
     expect(goti(state, "orange-0").position).toEqual({ kind: "track", index: 3 });
@@ -260,7 +288,7 @@ describe("5-player safe squares, capture, and groups", () => {
   });
 
   it("protects a same-colour group and lets opponents pass through", () => {
-    let state = place(five(), "orange-0", { kind: "track", index: 4 });
+    let state = place(setTurn(five(), "red"), "orange-0", { kind: "track", index: 4 });
     state = place(state, "orange-1", { kind: "track", index: 4 });
     state = place(state, "red-0", { kind: "track", index: 1 });
     expect(isProtectedGroup(state, { kind: "track", index: 4 }, "orange")).toBe(true);
@@ -275,26 +303,28 @@ describe("5-player safe squares, capture, and groups", () => {
 
 describe("5-player sixes, extra turns, victory, and invalid actions", () => {
   it("grants an extra turn after a valid 6", () => {
-    const state = mustSelect(mustRoll(five(), 6), "red-0");
-    expect(state.currentPlayerIndex).toBe(0);
+    const state = mustSelect(mustRoll(setTurn(five(), "red"), 6), "red-0");
+    expect(state.players[state.currentPlayerIndex]?.color).toBe("red");
     expect(state.phase).toBe("WAITING_FOR_ROLL");
   });
 
-  it("voids a third consecutive 6", () => {
-    let state = mustSelect(mustRoll(five(), 6), "red-0");
+  it("waits for the roll after a third consecutive 6 before cancelling", () => {
+    let state = mustSelect(mustRoll(setTurn(five(), "red"), 6), "red-0");
     state = mustSelect(mustRoll(state, 6), "red-0");
-    const third = mustRoll(state, 6);
-    expect(third.currentPlayerIndex).toBe(1);
-    expect(goti(third, "red-0").position).toEqual({ kind: "track", index: 6 });
+    state = mustSelect(mustRoll(state, 6), "red-0");
+    expect(state.consecutiveSixCount).toBe(3);
+    const fourth = mustRoll(state, 2);
+    expect(fourth.players[fourth.currentPlayerIndex]?.color).toBe("green");
+    expect(goti(fourth, "red-0").position).toEqual({ kind: "yard", color: "red", slot: 0 });
   });
 
   it("grants an extra turn after capture", () => {
-    let state = place(five(), "red-0", { kind: "track", index: 1 });
+    let state = place(setTurn(five(), "red"), "red-0", { kind: "track", index: 1 });
     state = place(state, "orange-0", { kind: "track", index: 5 });
     const result = applyAction(mustRoll(state, 4), { type: "SELECT_GOTI", gotiId: "red-0" });
     const next = unwrap(result);
     expect(result.ok && result.events.some((event) => event.type === "EXTRA_TURN_GRANTED")).toBe(true);
-    expect(next.currentPlayerIndex).toBe(0);
+    expect(next.players[next.currentPlayerIndex]?.color).toBe("red");
   });
 
   it("ranks the first player to finish four gotis and continues the 5-player game", () => {
@@ -303,7 +333,7 @@ describe("5-player sixes, extra turns, victory, and invalid actions", () => {
     state = place(state, "red-1", { kind: "finished", color: "red" });
     state = place(state, "red-2", { kind: "finished", color: "red" });
     state = place(state, "red-3", { kind: "homeColumn", color: "red", index: 4 });
-    const result = applyAction(mustRoll(state, 1), { type: "SELECT_GOTI", gotiId: "red-3" });
+    const result = applyAction(mustRoll(setTurn(state, "red"), 1), { type: "SELECT_GOTI", gotiId: "red-3" });
     expect(result.ok).toBe(true);
     if (!result.ok) {
       return;
@@ -349,7 +379,7 @@ describe("5-player sixes, extra turns, victory, and invalid actions", () => {
   });
 
   it("rejects selecting an illegal goti after a non-entering roll", () => {
-    let state = place(five(), "red-0", { kind: "homeColumn", color: "red", index: 3 });
+    let state = place(setTurn(five(), "red"), "red-0", { kind: "homeColumn", color: "red", index: 3 });
     state = place(state, "red-1", { kind: "track", index: 0 });
     const rolled = mustRoll(state, 5);
     expect(rolled.phase).toBe("MOVE_SELECTION");
@@ -373,7 +403,7 @@ describe("2/3/4-player four-arm regression", () => {
       expect(state.board.trackLength).toBe(52);
       expect(state.board.id).toMatch(/^indian-four-arm-/);
       expect(state.board.startIndex.red).toBe(0);
-      expect(state.board.lastTrackIndex.red).toBe(51);
+      expect(state.board.lastTrackIndex.red).toBe(50);
       expect(collectInvariantViolations(state)).toEqual([]);
     }
     expect(getLegalMoves(mustRoll(two, 6), 6)).toHaveLength(4);

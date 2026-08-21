@@ -124,7 +124,7 @@ export function PlayTable({
     if (game.legalGotiIds.length === 0) {
       return;
     }
-    const only = soleLegalGotiId(game.legalGotiIds);
+    const only = soleLegalGotiId(game.legalGotiIds, game.gotis);
     if (!only || autoSeq.current === eventSeq) {
       return;
     }
@@ -176,7 +176,7 @@ export function PlayTable({
   } else if (game.phase === "MOVE_SELECTION") {
     if (legalCount === 0) {
       turnCue = "NO MOVE";
-    } else if (soleLegalGotiId(game.legalGotiIds)) {
+    } else if (soleLegalGotiId(game.legalGotiIds, game.gotis)) {
       turnCue = "Moving";
     } else {
       turnCue = "Choose a goti";
@@ -249,7 +249,14 @@ export function PlayTable({
             turnCue={turnCue}
             visual={visual}
             centerpiece={
-              <PhysicalDice face={dice.face} spinning={dice.spinning} canRoll={canRoll} hint={canRoll} onRoll={roll} />
+              <PhysicalDice
+                face={dice.face}
+                spinning={dice.spinning}
+                canRoll={canRoll}
+                hint={canRoll}
+                color={currentColor}
+                onRoll={roll}
+              />
             }
             seats={snapshot.seats.map((seat) => ({
               color: seat.color,

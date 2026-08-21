@@ -35,15 +35,15 @@ describe("local player setup", () => {
     ]);
     expect(isLocalPlayerCount(1)).toBe(false);
     expect(isLocalPlayerCount(5)).toBe(true);
-    expect(isLocalPlayerCount(6)).toBe(false);
+    expect(isLocalPlayerCount(6)).toBe(true);
   });
 
-  it("assigns red, green, yellow, blue, orange for 5 players", () => {
+  it("assigns the reference-board seat order for 5 players", () => {
     const seats = buildLocalSeats({
       playerCount: 5,
       names: ["Chandra", "Mom", "Brother", "Dad", "Sister"],
     });
-    expect(seats.map((seat) => seat.color)).toEqual(["red", "green", "yellow", "blue", "orange"]);
+    expect(seats.map((seat) => seat.color)).toEqual(["blue", "red", "green", "yellow", "orange"]);
     expect(seats[4]?.displayName).toBe("Sister");
   });
 });
@@ -113,6 +113,28 @@ describe("auto-move presentation", () => {
     expect(soleLegalGotiId(["red-0", "red-1"])).toBeNull();
     expect(soleLegalGotiId(["red-0"])).toBe("red-0");
   });
+
+  it("treats legal gotis stacked on one square as one automatic choice", () => {
+    const game = createGame({ playerCount: 2, gameId: "stack-auto" });
+    const gotis = game.gotis.map((goti) =>
+      ["red-0", "red-1", "red-2"].includes(goti.id)
+        ? { ...goti, position: { kind: "track" as const, index: 7 } }
+        : goti,
+    );
+    expect(soleLegalGotiId(["red-0", "red-1", "red-2"], gotis)).toBe("red-0");
+  });
+
+  it("keeps separate legal positions as a manual choice", () => {
+    const game = createGame({ playerCount: 2, gameId: "separate-auto" });
+    const gotis = game.gotis.map((goti) =>
+      goti.id === "red-0"
+        ? { ...goti, position: { kind: "track" as const, index: 7 } }
+        : goti.id === "red-1"
+          ? { ...goti, position: { kind: "track" as const, index: 8 } }
+          : goti,
+    );
+    expect(soleLegalGotiId(["red-0", "red-1"], gotis)).toBeNull();
+  });
 });
 
 describe("turn notices", () => {
@@ -121,8 +143,14 @@ describe("turn notices", () => {
       "Extra roll",
     );
     expect(
-      noticeFromEvents([{ type: "THIRD_SIX_VOIDED", playerColor: "red", turnNumber: 3 }], { red: "Me" })?.text,
-    ).toBe("Third 6 — turn ended");
+      noticeFromEvents(
+        [
+          { type: "DICE_ROLLED", playerColor: "red", result: 4, turnNumber: 3 },
+          { type: "THIRD_SIX_VOIDED", playerColor: "red", sixCount: 3, turnNumber: 3 },
+        ],
+        { red: "Me" },
+      )?.text,
+    ).toBe("3 sixes cancelled — play 4");
     expect(
       noticeFromEvents([{ type: "TURN_CHANGED", fromColor: "red", toColor: "yellow", turnNumber: 2 }], {
         yellow: "Brother",

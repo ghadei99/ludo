@@ -41,6 +41,15 @@ describe("audio cues", () => {
       cuesFromEvents([{ type: "PLAYER_FINISHED", color: "yellow", place: 2, automatic: true }]),
     ).toEqual([]);
   });
+
+  it("plays an immediate musical cue when a completed six-streak is cancelled", () => {
+    const cues = cuesFromEvents([
+      { type: "DICE_ROLLED", playerColor: "red", result: 4, turnNumber: 1 },
+      { type: "THIRD_SIX_VOIDED", playerColor: "red", sixCount: 3, turnNumber: 1 },
+    ]);
+    expect(cues).toEqual(["dice", "sixCancelled"]);
+    expect(immediateCues(cues)).toEqual(["dice", "sixCancelled"]);
+  });
 });
 
 describe("motion landing cues", () => {

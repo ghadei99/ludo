@@ -130,6 +130,15 @@ export function playSpecialSix(ctx: AudioContext, dest: AudioNode, delay = 0): v
   tone(ctx, dest, 659.25, t + 0.08, 0.12, 0.06, "sine");
 }
 
+/** A short descending musical sting when a completed six-streak is cancelled. */
+export function playSixCancelled(ctx: AudioContext, dest: AudioNode, delay = 0): void {
+  const t = ctx.currentTime + delay;
+  tone(ctx, dest, 523.25, t, 0.16, 0.075, "triangle");
+  tone(ctx, dest, 392, t + 0.11, 0.18, 0.075, "triangle");
+  tone(ctx, dest, 261.63, t + 0.23, 0.25, 0.085, "sine");
+  noiseBurst(ctx, dest, t + 0.22, 0.08, 0.08, 520, "lowpass");
+}
+
 export function playVictory(ctx: AudioContext, dest: AudioNode): void {
   const t = ctx.currentTime;
   const notes = [392, 494, 587, 784];

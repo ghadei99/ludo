@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { DiceFace, GameEvent } from "@natural-ludo/game-engine/client";
 import { isDiceFace } from "./diceFaces";
 
-const SETTLE_MS = 820;
+const SETTLE_MS = 1100;
 
 export function useServerDice(events: readonly GameEvent[], eventSeq: number, currentDice: DiceFace | null) {
   const [face, setFace] = useState<DiceFace | null>(currentDice);

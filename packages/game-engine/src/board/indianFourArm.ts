@@ -1,5 +1,6 @@
 import type { BoardConfig, Color } from "../state/types.js";
 import { createIndianFiveArmBoard } from "./indianFiveArm.js";
+import { createIndianSixArmBoard } from "./indianSixArm.js";
 
 export const INDIAN_FOUR_ARM_COLORS = ["red", "green", "yellow", "blue"] as const;
 
@@ -14,7 +15,10 @@ const START_INDEX: Record<(typeof INDIAN_FOUR_ARM_COLORS)[number], number> = {
 };
 
 function lastTrackFor(start: number): number {
-  return (start - 1 + TRACK_LENGTH) % TRACK_LENGTH;
+  // The owner turns into the private lane from the middle square of the
+  // three-cell outer row. The following corner square remains shared track for
+  // opponents travelling around the board.
+  return (start - 2 + TRACK_LENGTH) % TRACK_LENGTH;
 }
 
 const STAR_OFFSET = 8;
@@ -31,13 +35,14 @@ export const INDIAN_FOUR_ARM_SAFE_INDICES: readonly number[] = [
 ];
 
 export type FourArmPlayerCount = 2 | 3 | 4;
-export type SupportedIndianPlayerCount = 2 | 3 | 4 | 5;
+export type SupportedIndianPlayerCount = 2 | 3 | 4 | 5 | 6;
 
 const COLORS_BY_COUNT: Record<SupportedIndianPlayerCount, Color[]> = {
   2: ["red", "yellow"],
   3: ["red", "green", "yellow"],
   4: ["red", "green", "yellow", "blue"],
-  5: ["red", "green", "yellow", "blue", "orange"],
+  5: ["blue", "red", "green", "yellow", "orange"],
+  6: ["yellow", "purple", "red", "green", "orange", "blue"],
 };
 
 export function colorsForIndianPlayerCount(playerCount: SupportedIndianPlayerCount): Color[] {
@@ -73,6 +78,9 @@ export function getDefaultBoardConfig(playerCount: number): BoardConfig {
   }
   if (playerCount === 5) {
     return createIndianFiveArmBoard();
+  }
+  if (playerCount === 6) {
+    return createIndianSixArmBoard();
   }
   throw Object.assign(new Error(geometryNotFinalizedMessage(playerCount)), {
     code: "GEOMETRY_NOT_FINALIZED" as const,

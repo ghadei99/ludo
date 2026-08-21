@@ -35,4 +35,10 @@ export {
   INDIAN_FIVE_ARM_START_INDEX,
   INDIAN_FIVE_ARM_TRACK_LENGTH,
 } from "./board/indianFiveArm.js";
+export {
+  INDIAN_SIX_ARM_SAFE_INDICES,
+  INDIAN_SIX_ARM_COLORS,
+  INDIAN_SIX_ARM_START_INDEX,
+  INDIAN_SIX_ARM_TRACK_LENGTH,
+} from "./board/indianSixArm.js";
 export { positionsEqual, isSafePosition, isValidPosition } from "./board/path.js";

@@ -26,6 +26,15 @@ export function GameplayFocus({
   const rootRef = useRef<HTMLDivElement>(null);
   const [wake, setWake] = useState<"on" | "off" | "unsupported">("unsupported");
   const [open, setOpen] = useState(false);
+  const [fullscreen, setFullscreen] = useState(false);
+  const [fullscreenSupported, setFullscreenSupported] = useState(false);
+
+  useEffect(() => {
+    setFullscreenSupported(typeof document.documentElement.requestFullscreen === "function");
+    const sync = () => setFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener("fullscreenchange", sync);
+    return () => document.removeEventListener("fullscreenchange", sync);
+  }, []);
 
   useEffect(() => {
     if (!active) {
@@ -72,7 +81,15 @@ export function GameplayFocus({
             ···
           </button>
           {open ? (
-            <div className="table-menu-panel" role="menu">
+            <div
+              className="table-menu-panel"
+              role="menu"
+              onClick={(event) => {
+                if ((event.target as Element).closest("button")) {
+                  window.setTimeout(() => setOpen(false), 0);
+                }
+              }}
+            >
               {showNetwork ? (
                 <p className="menu-meta">
                   {wake === "on" ? "Awake" : wake === "off" ? "No wake lock" : ""}
@@ -86,21 +103,24 @@ export function GameplayFocus({
                         : "Offline"}
                 </p>
               ) : null}
-              <button
-                type="button"
-                className="menu-item"
-                onClick={() => {
-                  const node = rootRef.current;
-                  if (node) {
-                    void requestOptionalFullscreen(node);
-                  }
-                }}
-              >
-                Full screen
-              </button>
-              <button type="button" className="menu-item" onClick={() => void exitOptionalFullscreen()}>
-                Exit full screen
-              </button>
+              {!fullscreenSupported ? (
+                <p className="menu-help">For full screen on iPhone/iPad, use Share → Add to Home Screen, then open Natural Ludo from its icon.</p>
+              ) : fullscreen ? (
+                <button type="button" className="menu-item" onClick={() => void exitOptionalFullscreen()}>
+                  Exit full screen
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="menu-item"
+                  onClick={() => {
+                    const node = rootRef.current;
+                    if (node) void requestOptionalFullscreen(node).then(setFullscreen);
+                  }}
+                >
+                  Full screen
+                </button>
+              )}
               {extraStatus}
               {extraMenu}
             </div>

@@ -14,16 +14,19 @@ import {
 export default function SetupPage() {
   const router = useRouter();
   const [playerCount, setPlayerCount] = useState<LocalPlayerCount>(2);
-  const [names, setNames] = useState<string[]>(defaultPlayerNames(5));
+  const [names, setNames] = useState<string[]>(defaultPlayerNames(6));
 
   const seats = useMemo(() => buildLocalSeats({ playerCount, names }), [playerCount, names]);
 
   return (
     <main className="home family-home">
-      <p className="kicker">Pass and play</p>
-      <h1>Who is playing?</h1>
-      <div className="count-row count-row-4" role="group" aria-label="Number of players">
-        {([2, 3, 4, 5] as const).map((count) => (
+      <header className="setup-header">
+        <button type="button" className="back-btn" aria-label="Back to home" onClick={() => router.push("/")}>←</button>
+        <div><p className="kicker">Pass and play</p><h1>Who is playing?</h1></div>
+      </header>
+      <p className="setup-help">Choose the number of players, then add the names you use at home.</p>
+      <div className="count-row" role="group" aria-label="Number of players">
+        {([2, 3, 4, 5, 6] as const).map((count) => (
           <button
             key={count}
             type="button"
@@ -32,7 +35,7 @@ export default function SetupPage() {
               setPlayerCount(count);
               setNames((current) => {
                 const next = [...current];
-                while (next.length < 5) {
+                while (next.length < 6) {
                   next.push(`Player ${next.length + 1}`);
                 }
                 return next;
@@ -50,8 +53,9 @@ export default function SetupPage() {
               {SETUP_COLOR_MARK[seat.color] ?? ""} {seat.color}
             </span>
             <label>
-              Name
               <input
+                aria-label={`${seat.color} player name`}
+                placeholder={`Player ${index + 1}`}
                 value={names[index] ?? ""}
                 onChange={(event) => {
                   const next = [...names];
@@ -64,9 +68,7 @@ export default function SetupPage() {
           </li>
         ))}
       </ul>
-      <button
-        type="button"
-        className="primary"
+      <button type="button" className="primary primary-large"
         onClick={() => {
           if (!isLocalPlayerCount(playerCount)) {
             return;
@@ -75,7 +77,7 @@ export default function SetupPage() {
           router.push("/local");
         }}
       >
-        Start game
+        Set the board <span aria-hidden>→</span>
       </button>
     </main>
   );

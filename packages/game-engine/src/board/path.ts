@@ -40,7 +40,13 @@ export function stepForward(position: Position, color: Color, board: BoardConfig
     if (last === undefined) {
       return null;
     }
-    if (position.index === last) {
+    const followingTrackCell = nextTrackIndex(last, board);
+    const branchesBeforeCorner = nextTrackIndex(followingTrackCell, board) === board.startIndex[color];
+    // `followingTrackCell` is unreachable by the owner during normal play on
+    // four-arm boards, but Scenario Lab can inject any shared-track position.
+    // Route that legacy/corner state home as well instead of allowing a wrap
+    // and an impossible capture in another quadrant.
+    if (position.index === last || (branchesBeforeCorner && position.index === followingTrackCell)) {
       return { kind: "homeColumn", color, index: 0 };
     }
     return { kind: "track", index: nextTrackIndex(position.index, board) };

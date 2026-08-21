@@ -30,13 +30,13 @@ function distance(a: { x: number; y: number }, b: { x: number; y: number }) {
 describe("5-player setup", () => {
   it("collects five family names including orange", () => {
     expect(isLocalPlayerCount(5)).toBe(true);
-    expect(isLocalPlayerCount(6)).toBe(false);
+    expect(isLocalPlayerCount(6)).toBe(true);
     expect(defaultPlayerNames(5)).toEqual(["Player 1", "Player 2", "Player 3", "Player 4", "Player 5"]);
     const seats = buildLocalSeats({
       playerCount: 5,
       names: ["Chandra", "Mom", "Brother", "Dad", "Sister"],
     });
-    expect(seats.map((seat) => seat.color)).toEqual(["red", "green", "yellow", "blue", "orange"]);
+    expect(seats.map((seat) => seat.color)).toEqual(["blue", "red", "green", "yellow", "orange"]);
     expect(seats.map((seat) => seat.displayName)).toEqual(["Chandra", "Mom", "Brother", "Dad", "Sister"]);
   });
 });
@@ -53,12 +53,14 @@ describe("board selection", () => {
     }
   });
 
-  it("selects the five-arm visual map only for the 65-cell board", () => {
+  it("selects the radial visual map for five and six players", () => {
     const game = createGame({ playerCount: 5, gameId: "ui-5" });
     const map = visualMapForBoard(game.board);
-    expect(map.kind).toBe("five-arm");
-    expect(map.size).toBe(FIVE_ARM_SIZE);
+    expect(map.kind).toBe("radial");
     expect(game.board.trackLength).toBe(65);
+    const six = createGame({ playerCount: 6, gameId: "ui-6" });
+    expect(visualMapForBoard(six.board).kind).toBe("radial");
+    expect(six.board.trackLength).toBe(78);
   });
 });
 

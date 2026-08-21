@@ -28,11 +28,17 @@ describe("turns", () => {
     expect(next.currentPlayerIndex).toBe(0);
   });
 
-  it("ends the turn after a third six", () => {
+  it("keeps the same player's turn after the third six and resolves on roll four", () => {
     let state = mustSelect(mustRoll(newGame(), 6), "red-0");
     state = mustSelect(mustRoll(state, 6), "red-0");
     const third = mustRoll(state, 6);
-    expect(third.currentPlayerIndex).toBe(1);
+    expect(third.currentPlayerIndex).toBe(0);
+    expect(third.phase).toBe("MOVE_SELECTION");
+    expect(third.consecutiveSixCount).toBe(3);
+    state = mustSelect(third, "red-0");
+    const fourth = mustRoll(state, 2);
+    expect(fourth.currentPlayerIndex).toBe(1);
+    expect(fourth.consecutiveSixCount).toBe(0);
   });
 
   it("uses clockwise order for 3 and 4 players", () => {

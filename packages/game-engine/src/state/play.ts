@@ -34,6 +34,7 @@ function endTurn(state: GameState, events: GameEvent[]): GameState {
     turnNumber,
     phase: "WAITING_FOR_ROLL",
     consecutiveSixCount: 0,
+    sixStreakStartGotis: null,
     currentDice: null,
     legalGotiIds: [],
   };
@@ -92,15 +93,36 @@ export function applyGeneratedRoll(state: GameState, result: number): EngineResu
     { type: "DICE_ROLLED", playerColor: player.color, result, turnNumber: next.turnNumber },
   ];
 
-  const consecutive = result === 6 ? next.consecutiveSixCount + 1 : 0;
+  const previousSixCount = next.consecutiveSixCount;
+  if (result === 6 && previousSixCount === 0) {
+    next.sixStreakStartGotis = structuredClone(next.gotis);
+  }
+
+  const shouldCancelSixStreak =
+    result !== 6 &&
+    previousSixCount > 0 &&
+    previousSixCount % 3 === 0 &&
+    next.ruleset.thirdConsecutiveSixVoidsTurn;
+
+  if (shouldCancelSixStreak) {
+    if (next.sixStreakStartGotis) {
+      next.gotis = structuredClone(next.sixStreakStartGotis);
+    }
+    events.push({
+      type: "THIRD_SIX_VOIDED",
+      playerColor: player.color,
+      sixCount: previousSixCount,
+      turnNumber: next.turnNumber,
+    });
+  }
+
+  if (result !== 6) {
+    next.sixStreakStartGotis = null;
+  }
+
+  const consecutive = result === 6 ? previousSixCount + 1 : 0;
   next.consecutiveSixCount = consecutive;
   next.currentDice = result;
-
-  if (result === 6 && consecutive >= 3 && next.ruleset.thirdConsecutiveSixVoidsTurn) {
-    events.push({ type: "THIRD_SIX_VOIDED", playerColor: player.color, turnNumber: next.turnNumber });
-    const ended = endTurn(next, events);
-    return { ok: true, state: ended, events };
-  }
 
   const legal = getLegalMoves(next, result);
   next.legalGotiIds = legal.map((move) => move.gotiId);

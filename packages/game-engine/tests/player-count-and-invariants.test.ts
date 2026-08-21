@@ -23,7 +23,7 @@ describe("player count configuration", () => {
 
   it("supports 5 players on the finalized five-arm board", () => {
     const state = createGame({ playerCount: 5, gameId: "p5" });
-    expect(state.players.map((player) => player.color)).toEqual(["red", "green", "yellow", "blue", "orange"]);
+    expect(state.players.map((player) => player.color)).toEqual(["blue", "red", "green", "yellow", "orange"]);
     expect(state.gotis).toHaveLength(20);
     expect(state.board.id).toBe("indian-five-arm-5p");
     expect(state.board.geometryStatus).toBe("finalized");
@@ -31,9 +31,14 @@ describe("player count configuration", () => {
     expect(collectInvariantViolations(state)).toEqual([]);
   });
 
-  it("does not invent Indian 6-player geometry", () => {
-    expect(() => getDefaultBoardConfig(6)).toThrow(/not finalized/);
-    expect(() => createGame({ playerCount: 6 })).toThrow(/not finalized/);
+  it("supports 6 players on finalized symmetric radial geometry", () => {
+    const board = getDefaultBoardConfig(6);
+    const state = createGame({ playerCount: 6, gameId: "p6" });
+    expect(board.geometryStatus).toBe("finalized");
+    expect(board.trackLength).toBe(78);
+    expect(state.players.map((player) => player.color)).toEqual(["yellow", "purple", "red", "green", "orange", "blue"]);
+    expect(state.gotis).toHaveLength(24);
+    expect(collectInvariantViolations(state)).toEqual([]);
   });
 
   it("can run rules on an explicit placeholder 6-player board for tests only", () => {

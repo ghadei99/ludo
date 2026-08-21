@@ -8,6 +8,7 @@ type Props = {
   spinning: boolean;
   canRoll: boolean;
   hint: boolean;
+  color?: string | null;
   onRoll: () => void;
 };
 
@@ -21,12 +22,12 @@ function Face({ value }: { value: DiceFace }) {
   );
 }
 
-export function PhysicalDice({ face, spinning, canRoll, hint, onRoll }: Props) {
+export function PhysicalDice({ face, spinning, canRoll, hint, color, onRoll }: Props) {
   const shown: DiceFace = face ?? 1;
   return (
     <button
       type="button"
-      className={`die-control ${canRoll ? "is-ready" : "is-idle"} ${spinning ? "is-busy" : ""}`}
+      className={`die-control die-${color ?? "neutral"} ${canRoll ? "is-ready" : "is-idle"} ${spinning ? "is-busy" : ""}`}
       disabled={!canRoll}
       aria-label={canRoll ? "Tap to roll the dice" : face ? `Dice ${face}` : "Dice"}
       onClick={() => {

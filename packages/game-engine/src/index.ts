@@ -28,6 +28,7 @@ export {
   remainingStepsToFinish,
 } from "./board/path.js";
 export { buildMovePath } from "./movement/pathBuilder.js";
+export { createIndianSixArmBoard, INDIAN_SIX_ARM_COLORS, INDIAN_SIX_ARM_SAFE_INDICES, INDIAN_SIX_ARM_START_INDEX, INDIAN_SIX_ARM_LAST_TRACK_INDEX, INDIAN_SIX_ARM_TRACK_LENGTH } from "./board/indianSixArm.js";
 export { getLegalMoves, getLegalGotiIds } from "./movement/legalMoves.js";
 export { capturableGotiIdsAt, isProtectedGroup, gotisAt, returnToYard, destinationBlockedByOpponentGroup } from "./capture/capture.js";
 export { currentPlayer, nextPlayerIndex } from "./turns/turns.js";

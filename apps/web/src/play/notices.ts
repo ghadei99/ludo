@@ -7,8 +7,15 @@ export type PlayNotice = {
 };
 
 export function noticeFromEvents(events: readonly GameEvent[], _names: Record<string, string>): PlayNotice | null {
-  if (events.some((event) => event.type === "THIRD_SIX_VOIDED")) {
-    return { id: "void", text: "Third 6 — turn ended", tone: "void" };
+  const cancelled = events.find((event) => event.type === "THIRD_SIX_VOIDED");
+  if (cancelled?.type === "THIRD_SIX_VOIDED") {
+    const rolled = events.find((event) => event.type === "DICE_ROLLED");
+    const suffix = rolled?.type === "DICE_ROLLED" ? ` — play ${rolled.result}` : "";
+    return {
+      id: "void",
+      text: `${cancelled.sixCount} sixes cancelled${suffix}`,
+      tone: "void",
+    };
   }
   if (events.some((event) => event.type === "EXTRA_TURN_GRANTED")) {
     return { id: "extra", text: "Extra roll", tone: "extra" };

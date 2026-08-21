@@ -75,6 +75,8 @@ export type GameState = {
   turnNumber: number;
   phase: GamePhase;
   consecutiveSixCount: number;
+  /** Board position before the first roll in the current consecutive-six streak. */
+  sixStreakStartGotis: readonly Goti[] | null;
   currentDice: DiceFace | null;
   legalGotiIds: readonly string[];
   status: GameStatus;
@@ -84,7 +86,7 @@ export type GameState = {
 
 export type GameEvent =
   | { type: "DICE_ROLLED"; playerColor: Color; result: DiceFace; turnNumber: number }
-  | { type: "THIRD_SIX_VOIDED"; playerColor: Color; turnNumber: number }
+  | { type: "THIRD_SIX_VOIDED"; playerColor: Color; sixCount: number; turnNumber: number }
   | { type: "GOTI_ENTERED_BOARD"; gotiId: string; path: Position[] }
   | { type: "GOTI_MOVED"; gotiId: string; path: Position[] }
   | { type: "GOTI_CAPTURED"; capturedGotiId: string; byGotiId: string; returnedTo: Position }
